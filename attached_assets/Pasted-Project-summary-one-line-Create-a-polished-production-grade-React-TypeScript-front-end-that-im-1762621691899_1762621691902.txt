@@ -1,0 +1,350 @@
+Project summary (one line)
+
+Create a polished, production-grade React + TypeScript front-end that implements the LUMEN EARTH UI (Home/Dashboard, Chat/Companion, Actions, Memory, Trends, Settings) styled with a warm handwritten / crumpled paper aesthetic and a modern dark alternative. The site must be visually gorgeous, consistent, and follow best UI/UX and accessibility practices.
+
+High-level requirements (do not skip)
+
+Tech stack
+
+React + Vite + TypeScript
+
+TailwindCSS (with custom theme tokens)
+
+Framer Motion for animations
+
+React Router for page routing
+
+Zustand (or Redux) for local state
+
+React Query (optional) for API abstraction stubs
+
+ESLint + Prettier + TypeScript strict mode
+
+Testing: Jest + React Testing Library (basic smoke tests)
+
+Design tokens & theming
+
+Create /src/styles/theme.ts exporting color variables, spacing, radii, and motion durations.
+
+Build two visual themes: Paper-Warm (default, handwritten style) and Midnight (dark, comforting).
+
+All tokens must be referenced via Tailwind config and CSS variables for runtime switching.
+
+Fonts & typography
+
+Primary “handwritten” display font: Patrick Hand (Google Fonts) or Shadows Into Light as fallback.
+
+Secondary UI/body font: Inter (or Roboto).
+
+Provide font preloads and fallback stacks.
+
+Visual style
+
+Primary vibe from the provided image: crumpled paper background, teal hand-drawn icons, playful rounded handwritten headings, clean body copy.
+
+Primary accent color (teal): #1F8775 (adjust as needed).
+
+Secondary accent (warm light): #E4D7C0.
+
+Add a paper texture overlay PNG (repeatable) and an SVG subtle crumple shader layer.
+
+Use hand-drawn stroke style for icons (SVG stroke style, not filled).
+
+Responsiveness
+
+Desktop, tablet, mobile breakpoints with adaptive layout and fluid typography.
+
+Desktop: 3-column layout on Dashboard; Mobile: single column with collapsible sections.
+
+Accessibility
+
+WCAG AA color contrast for readable text.
+
+Keyboard navigable: all controls reachable by keyboard, focus outlines visible.
+
+ARIA labels for dynamic elements (chat, actions, modal).
+
+Reduced motion setting respects prefers-reduced-motion.
+
+Animation & micro-interactions
+
+Orb/biome: subtle breathing animation (scale + shadow + glow) via Framer Motion.
+
+Button hover: soft scale (1.03) + faint paper-ripple effect.
+
+Card interactions: lift & shadow, hand-drawn ink flourish on complete (small particle).
+
+Page transitions: fade + y-offset (stagger child items).
+
+Assets
+
+Provide default asset folder /public/assets with:
+
+paper-texture.png (seamless)
+
+paper-crumple.svg overlay (low opacity)
+
+hand-drawn SVG icon set (breathe, walk, journal, leaf, lightbulb, tree)
+
+default avatar / orb SVG
+
+Provide guidelines & example code for generating/using SVG stroke icons (stroke-linecap round, stroke-width 2–3).
+
+Component library
+
+Create reusable components under /src/components/ui/:
+
+Button.tsx, IconButton.tsx, Card.tsx, Modal.tsx, Badge.tsx, Tooltip.tsx, AvatarOrb.tsx, BiomeCanvas.tsx (React + SVG/Canvas scene).
+
+Create page components under /src/pages/: Home, Chat, Actions, Memory, Dashboard, Settings, Community.
+
+Local data & stubs
+
+Implement a front-end-only data layer (Zustand + mock services) with seeded demo data in /src/data/seed.ts.
+
+Provide a DEMO MODE toggle which populates the UI and animates demo behaviors (tree growth, messages).
+
+Deliverables
+
+Full source code in a single repo structure (see exact layout below).
+
+README with one-command dev run, build, and deploy instructions.
+
+npm run dev should start the app at http://localhost:3000.
+
+At least 6 unit/UI tests for core components and pages.
+
+design-preview.png (export) showing Desktop Home screen and Mobile Home screen mockups.
+
+Exported Tailwind theme tokens file and CSS variables.
+
+Visual specification (detailed)
+1. Color tokens (copy exactly into theme.ts & tailwind)
+
+--bg-paper: #FCF7F0; (light paper background for Paper-Warm)
+
+--bg-midnight: #0D0F11; (dark theme)
+
+--accent-teal: #1F8775; (primary hand-drawn teal)
+
+--accent-warm: #E4D7C0; (warm highlight)
+
+--muted-text: #6B6B6B;
+
+--text-primary: #111827; (dark)
+
+--white-soft: #F5F5F6; (for dark theme UI)
+
+--ink-stroke: #1E6F62; (for icon strokes)
+
+--glass: rgba(255,255,255,0.06); (glass panel)
+
+Spacing scale: 4,8,12,16,24,32,48,64
+
+2. Typography scale (in theme.ts)
+
+H1: 40–56px (display handwritten)
+
+H2: 28–36px
+
+Body: 16px / 1.6 line-height
+
+Small: 13px
+
+3. Paper texture & overlay
+
+Apply paper-texture.png as the background for Paper-Warm theme, tiled, with subtle vignette.
+
+Add a semi-transparent paper-crumple.svg overlay with mix-blend-mode: multiply; opacity: 0.08 on top.
+
+For Midnight theme, use a darker vignette plus faint particle noise at low opacity.
+
+4. Iconography
+
+Icons must be SVG stroke icons (no fills). Stroke color = --ink-stroke, stroke width 2.5.
+
+Provide two states: normal (stroke), active (stroke + small fill with --accent-teal at 12% opacity).
+
+Include a small hand-drawn flourish animation on action completion (tiny SVG path stroke-draw).
+
+5. Orb / Biome Component (AvatarOrb)
+
+Build AvatarOrb as a responsive SVG + CSS component:
+
+Outer ring (thin dashed hand-drawn stroke)
+
+Inner core gradient that gently breathes (Framer Motion)
+
+Tree silhouette grows leaves based on growthLevel prop
+
+On micro-action complete: leaf pops (scale + opacity) and a +1 bloom particle rises.
+
+UX & page behavior (flow focused, frontend only)
+Onboarding (UI only)
+
+Multi-step modal with progress bar and persona/biome selection.
+
+Consent toggles required for demo features (mocked).
+
+Saves profile to local storage.
+
+Home / Dashboard
+
+Central orb/biome visualization (the main focus).
+
+Quick-actions row (Breathe, Walk, Hydrate, Journal) as hand-drawn icon cards.
+
+Memory flash card & Eco summary below the orb.
+
+Floating help button (hand-drawn speech bubble icon).
+
+Chat/Companion (UI-only chat)
+
+Conversational UI using LLM-stub: typed input, quick suggestions chips.
+
+Each agent reply includes a small provenance tag (e.g., “Reason: low step count” — front-end generated).
+
+Implement streaming-like message reveal (Framer Motion stagger).
+
+Actions page
+
+Grid of micro-actions with tags (Emotion/Eco/Combined), durations, and small effect preview (emoji + expected uplift).
+
+Action modal with step-by-step instructions, audio guidance (UI stub), and completion button.
+
+Memory / Journal
+
+Timeline of entries (date chips) with small biome snapshot thumbnails.
+
+Entry detail modal with transcript and “Pin to memory” toggle. Pin persists to localStorage.
+
+Trends & Dashboard
+
+Simple charts with soft gradients (area charts) and glowing points.
+
+Correlation insight card: front-end computed correlation between actions and mood (mocked using seed data).
+
+Settings
+
+Theme toggle (Paper-Warm / Midnight)
+
+Font size accessibility controls
+
+Reduced motion toggle
+
+Export & Clear Data buttons (operate on localStorage)
+
+Code & repo structure (exact)
+/ (root)
+  package.json
+  README.md
+  /public
+    index.html
+    assets/
+      paper-texture.png
+      paper-crumple.svg
+      icons/*.svg
+      design-preview.png
+  /src
+    main.tsx
+    App.tsx
+    /styles
+      tailwind.css
+      theme.ts
+      animation.ts
+    /components
+      /ui
+        Button.tsx
+        Card.tsx
+        Modal.tsx
+        Badge.tsx
+        Tooltip.tsx
+      AvatarOrb.tsx
+      BiomeCanvas.tsx
+      Icon.tsx
+    /pages
+      Home.tsx
+      Chat.tsx
+      Actions.tsx
+      Memory.tsx
+      Dashboard.tsx
+      Settings.tsx
+    /lib
+      demoData.ts
+      storage.ts
+      themeSwitch.ts
+    /hooks
+      useDemoMode.ts
+      useOrbAnimation.ts
+    /tests
+      App.test.tsx
+      AvatarOrb.test.tsx
+  tsconfig.json
+  tailwind.config.js
+  vite.config.ts
+  .eslintrc.js
+  .prettierrc
+
+Implementation details & developer notes (precise)
+
+Use Tailwind with custom plugin to expose CSS variables from theme.ts.
+
+Use framer-motion for all motion—centralize durations/curves in /src/styles/animation.ts.
+
+AvatarOrb must accept growthLevel: number (0..100) and animate accordingly — implement interpolation logic in useOrbAnimation.
+
+All icons provided as SVG; implement a wrapper Icon.tsx that accepts weight, stroke, animated props.
+
+Use localStorage as the persistence layer (namespaced key lumen_earth_v1), provide exportData() for user to download JSON.
+
+Provide a Demo Mode toggle in header: when enabled, simulate activity every 10–30s to show growth and animations.
+
+Respect prefers-reduced-motion—disable unnecessary animations when true.
+
+Include unit tests for AvatarOrb growth logic, themeSwitch, and demoData seeding.
+
+Quality, polish & acceptance checklist (auto-run)
+
+ npm install then npm run dev starts app on port 3000
+
+ Home desktop view matches the hand-drawn paper aesthetic and includes animated orb + tree
+
+ Theme switch toggles Paper-Warm and Midnight themes instantly
+
+ Quick actions animate leaf growth on completion
+
+ Chat shows streaming-style agent responses with provenance tags
+
+ All pages accessible by keyboard with visible focus states
+
+ Tests pass npm test
+
+ README documents how to run and how to switch to Midnight/dark theme
+
+Final delivery requirements (what to commit)
+
+Clean git history (meaningful commits)
+
+README with:
+
+Project overview
+
+Dev setup (node version), npm install, npm run dev
+
+Theme & design tokens docs
+
+How to run tests
+
+How to generate design-preview.png (script or instructions)
+
+Include design-preview.png showing Desktop + Mobile screenshots (exported from running app).
+
+Extra instruction to Claude Code
+
+Prioritize pixel-perfect UI & micro-interactions over building complex backend logic.
+
+If an external asset (paper texture) is needed, generate a subtle seamless paper texture programmatically and place it in /public/assets. Don’t fetch from external URLs.
+
+If unsure about a specific detail, pick the most visually compelling and accessible option — do not ask for clarification.
+
+Provide inline comments in key React components that explain animation/motion choices and token usage.
