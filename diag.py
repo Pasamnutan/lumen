@@ -1,0 +1,1 @@
+import os,sys\nprint("PYTHON:"+sys.executable)\nprint("GEMINI_API_KEY_SET:"+str(bool(os.environ.get("GEMINI_API_KEY"))))\ntry:\n    import dotenv\n    print("DOTENV:OK")\nexcept Exception as e:\n    print("DOTENV:ERR:"+str(e))\ntry:\n    from google import genai\n    print("GENAI:OK")\nexcept Exception as e:\n    print("GENAI:ERR:"+str(e))

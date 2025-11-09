@@ -1,8 +1,10 @@
+import { insertChatMessageSchema, insertMemorySchema, insertUserActionSchema } from "@shared/schema";
+import { spawnSync } from "child_process";
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertUserActionSchema, insertMemorySchema, insertChatMessageSchema } from "@shared/schema";
+import path from "path";
 import { z } from "zod";
+import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const DEMO_USER_ID = "demo-user-1";
@@ -156,7 +158,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       const userMessage = await storage.createChatMessage(userMessageData);
       
-      const assistantContent = generateAIResponse(req.body.content);
+      // Try to generate using the server-side Python Gemini helper.
+      // This keeps the GEMINI_API_KEY on the server and prevents exposing it to the client.
+      let assistantContent = { message: "", provenance: "" };
+      try {
+        assistantContent = callPythonGemini(req.body.content);
+      } catch (err) {
+        // Fallback to the local rule-based generator if the helper fails
+        assistantContent = generateAIResponse(req.body.content);
+      }
       const assistantMessageData = insertChatMessageSchema.parse({
         userId: DEMO_USER_ID,
         role: "assistant",
@@ -185,6 +195,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const httpServer = createServer(app);
   return httpServer;
+}
+
+function callPythonGemini(userInput: string): { message: string; provenance: string } {
+  try {
+    const scriptPath = path.join(process.cwd(), "server", "gemini_agent.py");
+    const payload = JSON.stringify({ content: userInput });
+    const result = spawnSync("python", [scriptPath], {
+      input: payload,
+      encoding: "utf-8",
+      env: process.env,
+      timeout: 15000,
+    });
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    const stdout = (result.stdout || "").toString().trim();
+    if (!stdout) {
+      throw new Error("No output from python gemini helper");
+    }
+
+    const parsed = JSON.parse(stdout);
+    return {
+      message: parsed.message || String(parsed || ""),
+      provenance: parsed.provenance || "gemini",
+    };
+  } catch (err) {
+    // Let the caller handle fallback; rethrow minimal error to let route catch it
+    throw err;
+  }
 }
 
 function generateAIResponse(userInput: string): { message: string; provenance: string } {
